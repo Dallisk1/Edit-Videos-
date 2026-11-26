@@ -4,7 +4,7 @@ S='/tmp/claude-0/-home-user-Edit-Videos-/b5732f5b-d807-597a-8941-282bd96f7fae/sc
 W=f'{S}/work'; PAC=f'{S}/fonts/Pacifico.ttf'; QS=f'{S}/fonts/Quicksand.ttf'; DJ='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 order=['8810','8813','8815','8816','8822','8850','8854','8862','8866','8867','8871','8882','8883','8895','8897']
 files={o:glob.glob(f'{U}/*IMG_{o}.mov')[0] for o in order}
-caps={'8810':('a cute little day out','vlog'),'8813':('brunch first',None),'8822':('sip sip',None),
+caps={'8810':('A Mini Houston Trip','vlog'),'8813':('brunch first',None),'8822':('sip sip',None),
       '8850':('then... shopping',None),'8862':('shoe heaven',None),'8866':('a little sparkle',None),'8871':('bubbles, please',None),'8882':('sweet treat break',None),
       '8895':('something pretty',None),'8897':('xoxo',None)}
 PINK='0xff7eb6'

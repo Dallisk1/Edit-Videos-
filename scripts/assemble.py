@@ -14,7 +14,7 @@ endv=(f"color=c=0xffd6e7:s=1080x1920:r=30:d={END},format=yuv420p,"
 for k,(x,y,ph) in enumerate([(160,500,0),(880,620,1.1),(260,1300,.5),(820,1250,1.7)]):
     endv+=f",drawtext=fontfile={DJ}:text='✦':fontsize={44+12*(k%2)}:fontcolor=white:x={x}:y={y}:alpha='0.3+0.7*abs(sin(2.4*t+{ph}))'"
 fc=[f"{endv}[vend]", f"anullsrc=r=48000:cl=stereo,atrim=0:{END}[aend]"]
-for i in range(n): fc.append(f"[{i}:v]settb=1/30,setpts=PTS-STARTPTS[v{i}];[{i}:a]volume=0.35,asetpts=PTS-STARTPTS[a{i}]")
+for i in range(n): fc.append(f"[{i}:v]settb=1/30,setpts=PTS-STARTPTS[v{i}];[{i}:a]asetpts=PTS-STARTPTS[a{i}]")
 cur='v0'; acur='a0'; off=0; length=d[0]
 clips=[f'v{i}' for i in range(1,n)]+['vend']; acl=[f'a{i}' for i in range(1,n)]+['aend']; ds=d[1:]+[END]
 tr=trans+['fadewhite']
@@ -23,10 +23,9 @@ for j,(v,av,dd) in enumerate(zip(clips,acl,ds)):
     fc.append(f"[{cur}][{v}]xfade=transition={tr[j]}:duration={T}:offset={off:.3f}[x{j}]")
     fc.append(f"[{acur}][{av}]acrossfade=d={T}[y{j}]")
     cur=f'x{j}'; acur=f'y{j}'; length=off+dd
-fc.append(f"[{n}:a]volume=0.9[m];[{acur}][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]")
+fc.append(f"[{acur}]alimiter=limit=0.95[aout]")
 fc.append(f"[{cur}]format=yuv420p[vout]")
-subprocess.run(['python3',S+'/music.py',f'{length:.3f}',W+'/music.wav'],check=True)
-cmd=['ffmpeg','-v','error','-y']+inputs+['-i',W+'/music.wav','-filter_complex',';'.join(fc),'-map','[vout]','-map','[aout]',
+cmd=['ffmpeg','-v','error','-y']+inputs+['-filter_complex',';'.join(fc),'-map','[vout]','-map','[aout]',
      '-c:v','libx264','-preset','slow','-crf','19','-profile:v','high','-pix_fmt','yuv420p','-movflags','+faststart',
      '-c:a','aac','-b:a','192k','-t',f'{length:.3f}','/home/user/Edit-Videos-/cute_girly_vlog.mp4']
 subprocess.run(cmd,check=True); print('length',length)
