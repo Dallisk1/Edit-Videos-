@@ -30,7 +30,9 @@ for k,(key,kind,t0,d,cx) in enumerate(segs):
         x=int(3840*cx-607); x=max(0,min(3840-1215,x))
         vf=f"{TM},{IMG_GRADE},crop=1215:2160:{x}:0,scale=1080:1920"
     else:
-        vf=f"crop=1180:2096:0:230,crop=954:1696:0:200,{SR_GRADE},scale=1080:1920:flags=lanczos"
+        # full (zoomed-out) frame; iPhone AssistiveTouch button blurred away (only that small patch is processed)
+        vf=(f"crop=1180:2096:0:230,split[full][p];[p]crop=260:260:933:437,removelogo={V}/mask_small.png[fix];"
+            f"[full][fix]overlay=933:437,{SR_GRADE},scale=1080:1920:flags=lanczos")
     import os
     if not os.path.exists(out): subprocess.run(['ffmpeg','-v','error','-y','-ss',str(t0),'-t',str(d),'-i',src(key),'-filter_complex',f'[0:v]{vf},fps=30,setsar=1,format=yuv420p[v]',
                     '-map','[v]','-an','-c:v','libx264','-preset','medium','-crf','16',out],check=True)
