@@ -10,7 +10,7 @@ TM=("zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:para
 IMG_GRADE="colorbalance=rs=-0.02:gs=0.02:bs=-0.04:rm=-0.04:gm=0.03:bm=-0.06:gh=0.01:bh=-0.03,eq=contrast=1.05:saturation=0.95"
 SR_GRADE="colorbalance=rm=0.02:bm=-0.03:rh=0.02:bh=-0.02,eq=contrast=1.08:saturation=1.1:brightness=0.02"
 # (source, kind, in, dur, crop-center-x for landscape)
-segs=[('IMG_9361','land',0.2,2.0,0.60),('IMG_9363','port',0.4,2.4,0),('IMG_9364','port',0.3,1.5,0),
+segs=[('IMG_9361','land',0.2,2.0,0.64),('IMG_9363','port',0.4,2.4,0),('IMG_9364','port',0.3,1.5,0),
       ('IMG_9365','port',0.3,1.6,0),('IMG_9366','port',0.3,1.4,0),('IMG_9367','port',0.4,1.6,0),
       ('IMG_9368','land',0.6,1.5,0.50),('IMG_9369','land',0.8,1.2,0.62),('IMG_9370','port',0.3,1.6,0),
       ('ed653cea','sr',1.6,2.0,0),('7981b36a','sr',6.2,1.8,0),('2c54f32f','sr',0.8,2.0,0),
@@ -22,10 +22,9 @@ for k,(key,kind,t0,d,cx) in enumerate(segs):
     if kind=='port':
         vf=f"{TM},{IMG_GRADE},scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"
     elif kind=='land':
-        # 4:5 window of the landscape shot over a soft blurred fill of itself
-        x=int(3840*cx-864); x=max(0,min(3840-1728,x))
-        vf=(f"{TM},{IMG_GRADE},split[a][b];[a]scale=-2:1920,crop=1080:1920,gblur=sigma=40,eq=brightness=-0.03[bg];"
-            f"[b]crop=1728:2160:{x}:0,scale=1080:1350[fg];[bg][fg]overlay=0:(H-h)/2")
+        # fill the whole frame like the other clips: 9:16 window out of the sideways shot
+        x=int(3840*cx-607); x=max(0,min(3840-1215,x))
+        vf=f"{TM},{IMG_GRADE},crop=1215:2160:{x}:0,scale=1080:1920"
     else:
         vf=f"crop=1180:2096:0:230,crop=954:1696:0:200,{SR_GRADE},scale=1080:1920:flags=lanczos"
     import os
@@ -53,8 +52,8 @@ title=[f.replace("@0.85","@0.35").replace("shadowx=4:shadowy=4","shadowx=3:shado
 fade_at=4.2
 vf=",".join(title)
 fc=(f"[0:v]{vf}[t];[0:v][t]blend=all_expr='if(lt(T,{fade_at}),B,if(lt(T,{fade_at+0.5}),A+(B-A)*(1-(T-{fade_at})/0.5),A))'[tv];"
-    f"[tv]fade=t=out:st={total-0.6:.2f}:d=0.6[vout];[1:a]aformat=channel_layouts=stereo,afade=t=out:st={total-0.6:.2f}:d=0.6[aout]")
-subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',V+'/list.txt','-i',V+'/clicks.wav','-filter_complex',fc,
+    f"[tv]fade=t=out:st={total-0.6:.2f}:d=0.6[vout];anullsrc=r=48000:cl=stereo[aout]")
+subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',V+'/list.txt','-filter_complex',fc,
                 '-map','[vout]','-map','[aout]','-c:v','libx264','-preset','slow','-crf','19','-profile:v','high','-pix_fmt','yuv420p',
                 '-movflags','+faststart','-c:a','aac','-b:a','192k','-t',f'{total:.3f}','/home/user/Edit-Videos-/dream_academie_planner.mp4'],check=True)
 print('total',total,'cuts',[round(x,2) for x in cuts])
