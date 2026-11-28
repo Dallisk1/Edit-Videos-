@@ -12,7 +12,7 @@ SR_GRADE="colorbalance=rm=0.02:bm=-0.03:rh=0.02:bh=-0.02,eq=contrast=1.08:satura
 # (source, kind, in, dur, crop-center-x for landscape)
 segs=[('IMG_9361','land',0.2,2.0,0.64),('IMG_9363','port',0.4,2.4,0),('IMG_9364','port',0.3,1.5,0),
       ('IMG_9365','port',0.3,1.6,0),('IMG_9366','port',0.3,1.4,0),('IMG_9367','port',0.4,1.6,0),
-      ('IMG_9368','land',0.6,1.5,0.50),('IMG_9369','land',0.8,1.2,0.62),('IMG_9370','port',0.3,1.6,0),
+      ('IMG_9370','port',0.3,1.6,0),  # IMG_9368/9369 removed: repeated the same sticker sheet
       ('ed653cea','sr',1.6,2.0,0),('7981b36a','sr',6.2,1.8,0),('2c54f32f','sr',0.8,2.0,0),
       ('caf23626','sr',5.0,2.0,0),('caf23626','sr',8.0,1.6,0),('ad48ba19','sr',3.5,1.8,0),
       ('ad48ba19','sr',9.2,1.8,0),('e839ca11','sr',0.2,3.3,0)]
